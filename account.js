@@ -298,15 +298,58 @@ function renderTailoringReviewForRequest(id){
  return '<div class="review-form"><label>Rate your tailoring experience <select id="tailoring-rating-'+id+'"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></label><textarea id="tailoring-review-'+id+'" rows="2" placeholder="Share your tailoring experience (5–1200 characters)"></textarea><button type="button" data-request-id="'+id+'" onclick="submitTailoringReview(this.dataset.requestId)">Submit verified review</button></div>';
 }
 
-async function loadCustomerNotifications(db=supa()){
+let customerNotificationsOffset=0;
+let customerNotificationsHasMore=false;
+let customerNotificationsRows=[];
+let customerNotificationsUnreadCount=0;
+const CUSTOMER_NOTIFICATIONS_PAGE_SIZE=40;
+function renderCustomerNotifications(){
  const host=$('customerNotificationsList');if(!host)return;
+ const rows=customerNotificationsRows;
+ host.innerHTML=rows.length?rows.map(n=>'<article class="customer-notification '+(!n.read_at?'unread':'')+'"><div><strong>'+escapeHtml(n.title)+'</strong><p>'+escapeHtml(n.message)+'</p><small>'+new Date(n.created_at).toLocaleString()+'</small></div>'+(!n.read_at?'<button type="button" onclick="markCustomerNotificationRead(\\''+n.id+'\\')">Mark as read</button>':'<small>Read</small>')+'</article>').join(''):'<p class="muted">You’re all caught up. New order and tailoring updates will appear here.</p>';
+ const more=$('loadOlderCustomerNotifications');if(more)more.hidden=!customerNotificationsHasMore;
+ const markAll=$('markAllNotificationsRead');if(markAll)markAll.disabled=customerNotificationsUnreadCount===0;
+ if(window.PQUI?.updateNotificationBadge)window.PQUI.updateNotificationBadge(customerNotificationsUnreadCount);
+ else {const count=$('customerUnreadCount');if(count)count.textContent=customerNotificationsUnreadCount+' unread';}
+}
+function ensureOlderNotificationsButton(){
+ const host=$('customerNotificationsList');if(!host)return null;
+ let button=$('loadOlderCustomerNotifications');
+ if(!button){
+  button=document.createElement('button');button.id='loadOlderCustomerNotifications';button.type='button';button.className='btn';button.textContent='Load older notifications';button.style.margin='8px 0 4px';button.hidden=true;
+  host.insertAdjacentElement('afterend',button);
+  button.addEventListener('click',loadMoreCustomerNotifications);
+ }
+ return button;
+}
+async function loadCustomerNotifications(db=supa()){
+ const host=$('customerNotificationsList');if(!host||!db)return;
+ customerNotificationsOffset=0;customerNotificationsRows=[];customerNotificationsHasMore=false;
  host.innerHTML='<p class="muted">Checking for updates…</p>';
- const {data,error}=await db.from('customer_notifications').select('id,title,message,record_type,record_id,created_at,read_at').order('created_at',{ascending:false}).limit(40);
- if(error){host.innerHTML='<p class="muted">Notifications could not be loaded: '+escapeHtml(error.message)+'</p>';return;}
- const rows=data||[],unread=rows.filter(n=>!n.read_at).length;
- const count=$('customerUnreadCount');if(count){count.textContent=unread+' unread';count.classList.toggle('has-unread',unread>0);}window.PQUI?.updateNotificationBadge(unread);
- const markAll=$('markAllNotificationsRead');if(markAll)markAll.disabled=unread===0;
- host.innerHTML=rows.length?rows.map(n=>'<article class="customer-notification '+(!n.read_at?'unread':'')+'"><div><strong>'+escapeHtml(n.title)+'</strong><p>'+escapeHtml(n.message)+'</p><small>'+new Date(n.created_at).toLocaleString()+'</small></div>'+(!n.read_at?'<button type="button" onclick="markCustomerNotificationRead(\''+n.id+'\')">Mark as read</button>':'<small>Read</small>')+'</article>').join(''):'<p class="muted">You’re all caught up. New order and tailoring updates will appear here.</p>';
+ ensureOlderNotificationsButton();
+ const [page,unreadResult]=await Promise.all([
+  db.from('customer_notifications').select('id,title,message,record_type,record_id,created_at,read_at').order('created_at',{ascending:false}).range(0,CUSTOMER_NOTIFICATIONS_PAGE_SIZE-1),
+  db.from('customer_notifications').select('id',{count:'exact',head:true}).is('read_at',null)
+ ]);
+ if(page.error){host.innerHTML='<p class="muted">Notifications could not be loaded: '+escapeHtml(page.error.message)+'</p>';return;}
+ customerNotificationsRows=page.data||[];
+ customerNotificationsOffset=customerNotificationsRows.length;
+ customerNotificationsHasMore=customerNotificationsRows.length===CUSTOMER_NOTIFICATIONS_PAGE_SIZE;
+ customerNotificationsUnreadCount=unreadResult.error?customerNotificationsRows.filter(n=>!n.read_at).length:Number(unreadResult.count||0);
+ renderCustomerNotifications();
+}
+async function loadMoreCustomerNotifications(){
+ const db=supa();if(!db||!customerNotificationsHasMore)return;
+ const button=$('loadOlderCustomerNotifications');if(button){button.disabled=true;button.textContent='Loading…';}
+ try{
+  const from=customerNotificationsOffset,to=from+CUSTOMER_NOTIFICATIONS_PAGE_SIZE-1;
+  const {data,error}=await db.from('customer_notifications').select('id,title,message,record_type,record_id,created_at,read_at').order('created_at',{ascending:false}).range(from,to);
+  if(error)throw error;
+  const next=data||[];customerNotificationsRows.push(...next);customerNotificationsOffset+=next.length;customerNotificationsHasMore=next.length===CUSTOMER_NOTIFICATIONS_PAGE_SIZE;
+  renderCustomerNotifications();
+ }catch(error){
+  const host=$('customerNotificationsList');if(host)host.insertAdjacentHTML('beforeend','<p class="muted">Older notifications could not be loaded: '+escapeHtml(error.message)+'</p>');
+ }finally{if(button){button.disabled=false;button.textContent='Load older notifications';}}
 }
 window.markCustomerNotificationRead=async id=>{
  const db=supa();if(!db)return;
