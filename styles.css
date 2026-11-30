@@ -623,3 +623,36 @@ footer a:hover{color:#fff}
 
 /* P&Q form polish: field icons, completion meters and unread notification badges */
 .pq-field-icon-wrap{position:relative;display:block;width:100%;min-width:0}.pq-field-icon-wrap>input,.password-wrap>input{width:100%;padding-left:42px!important}.pq-field-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;display:grid;place-items:center;color:#8a704e;pointer-events:none}.pq-field-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.pq-form-progress{margin:12px 0 17px;padding:13px 14px;background:#f7f9fc;border:1px solid #dce4ed;border-radius:10px}.pq-progress-top{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#263d56;font-size:12px;font-weight:700;margin-bottom:9px}.pq-progress-top strong{color:#76243d;font-size:11px;font-variant-numeric:tabular-nums}.pq-progress-track{height:8px;background:#e4eaf1;border-radius:99px;overflow:hidden}.pq-progress-track>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#76243d,#b88a54);border-radius:99px;transition:width .22s ease}.pq-form-progress>small{display:block;margin-top:7px;color:#68798b;font-size:10px}.pq-notification-badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;margin-left:6px;border-radius:99px;background:#d7193f;color:#fff;font-size:10px;font-weight:800;line-height:1;vertical-align:middle;box-shadow:0 1px 4px rgba(120,0,25,.2)}.pq-notification-badge[hidden]{display:none!important}.notification-count.has-unread{background:#d7193f;color:#fff;border-color:#d7193f}@media(prefers-reduced-motion:reduce){.pq-progress-track>span{transition:none}}
+
+
+/* Clean, consistent entry fields for FAQ questions and admin quotations */
+.public-homepage .faq-assistant .faq-question-input{
+  width:100%;min-height:48px;padding:13px 15px;border:1px solid #c9b9c1;
+  border-radius:8px;background:#fff;color:#142b4a;font:500 14px/1.4 inherit;
+  box-shadow:inset 0 1px 2px rgba(20,35,56,.04);outline:none;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.public-homepage .faq-assistant .faq-question-input::placeholder{color:#8290a0;font-weight:400}
+.public-homepage .faq-assistant .faq-question-input:focus{
+  border-color:#76243d;box-shadow:0 0 0 3px rgba(118,36,61,.12);
+}
+.pq-quote-input-wrap{
+  display:flex;align-items:center;width:100%;min-height:44px;overflow:hidden;
+  border:1px solid #d6dce4;border-radius:8px;background:#fff;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.pq-quote-input-wrap:focus-within{
+  border-color:#8a6a35;box-shadow:0 0 0 3px rgba(138,106,53,.12);
+}
+.pq-quote-currency{
+  display:flex;align-items:center;align-self:stretch;padding:0 12px;
+  background:#f4f1eb;border-right:1px solid #e2ddd4;color:#69583f;
+  font-size:11px;font-weight:800;letter-spacing:.04em;
+}
+.pq-quote-input-wrap .pq-quote-input{
+  width:100%;min-width:0;min-height:42px;padding:10px 12px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  color:#18283b;font:600 14px/1.4 inherit;box-shadow:none!important;outline:none;
+}
+.pq-quote-input-wrap .pq-quote-input:focus{border:0!important;box-shadow:none!important;outline:none}
+.pq-quote-input-wrap .pq-quote-input::placeholder{color:#98a1ac;font-weight:400}
