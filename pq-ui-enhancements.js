@@ -7,7 +7,7 @@
  function fieldKind(input){
   if(input.type==='email'||input.autocomplete==='email'||/email/i.test(input.id||''))return 'email';
   if(input.type==='password')return 'password';
-  if(input.autocomplete==='name'||/fullname|customername|tailorcustomername|checkoutname|deliveryprofilename|^name$/i.test(input.id||''))return 'name';
+  if(input.autocomplete==='name'||/fullname|customername|tailorcustomername|checkoutname|deliveryprofilename/i.test(input.id||''))return 'name';
   return '';
  }
  function decorateFields(){
@@ -16,8 +16,9 @@
    if(!input||input.dataset.pqIconDone)return;
    const kind=fieldKind(input);if(!kind)return;
    input.dataset.pqIconDone='1';
-   const wrap=document.createElement('span');wrap.className='pq-field-icon-wrap';
-   input.parentNode.insertBefore(wrap,input);wrap.append(input);
+   const existingWrap=input.closest('.password-wrap');
+   let wrap=existingWrap;
+   if(!wrap){wrap=document.createElement('span');wrap.className='pq-field-icon-wrap';input.parentNode.insertBefore(wrap,input);wrap.append(input);}
    const icon=document.createElement('span');icon.className='pq-field-icon pq-field-icon-'+kind;icon.innerHTML=icons[kind];icon.setAttribute('aria-hidden','true');wrap.append(icon);
   });
  }
