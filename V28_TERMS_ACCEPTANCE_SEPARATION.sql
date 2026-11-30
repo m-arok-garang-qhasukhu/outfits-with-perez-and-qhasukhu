@@ -24,11 +24,11 @@ where special_instructions like '%Terms & Policies accepted:%';
 
 -- Remove the old acceptance text, including the literal backslash-n.
 update public.orders
-set notes = btrim(regexp_replace(replace(coalesce(notes, ''), chr(92) || 'n', ' '), '\\[Terms & Policies accepted:[^]]*\\]', '', 'g'))
+set notes = btrim(regexp_replace(replace(coalesce(notes, ''), chr(92) || 'n', ' '), '\[Terms & Policies accepted:[^]]*\]', '', 'g'))
 where notes like '%Terms & Policies accepted:%';
 
 update public.tailoring_requests
-set special_instructions = btrim(regexp_replace(replace(coalesce(special_instructions, ''), chr(92) || 'n', ' '), '\\[Terms & Policies accepted:[^]]*\\]', '', 'g'))
+set special_instructions = btrim(regexp_replace(replace(coalesce(special_instructions, ''), chr(92) || 'n', ' '), '\[Terms & Policies accepted:[^]]*\]', '', 'g'))
 where special_instructions like '%Terms & Policies accepted:%';
 
 create or replace function public.pq_stamp_terms_acceptance()
