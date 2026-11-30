@@ -62,7 +62,7 @@ begin
 
   if cardinality(v_changes) > 0 then
     insert into public.customer_notifications(user_id, title, message, record_type, record_id)
-    values (new.user_id, v_title, left(array_to_string(v_changes, E'\\n'), 1900), 'order', new.id);
+    values (new.user_id, v_title, left(array_to_string(v_changes, E'\n'), 1900), 'order', new.id);
   end if;
   return new;
 end;
@@ -127,7 +127,7 @@ begin
     values (
       new.user_id,
       coalesce(v_title, 'Tailoring update · ' || v_reference),
-      left(array_to_string(v_changes, E'\\n'), 1900),
+      left(array_to_string(v_changes, E'\n'), 1900),
       'tailoring',
       new.id
     );
