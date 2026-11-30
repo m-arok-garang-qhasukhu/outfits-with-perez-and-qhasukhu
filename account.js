@@ -88,9 +88,16 @@ function ensureCustomerDeliveryAddressPanel(){
  const style=document.createElement('style');style.textContent='.customer-delivery-profile{border-left:4px solid #781f3a!important}.customer-delivery-profile h2{margin-top:0}.customer-delivery-profile .account-grid{margin-top:14px}';document.head.appendChild(style);overview.insertAdjacentElement('afterend',panel);
  panel.querySelector('#customerDeliveryAddressForm').addEventListener('submit',saveCustomerDeliveryProfile);
 }
-function customerDeliveryAddressText(profile=window.customerDeliveryProfile){if(!profile)return '';return [profile.region,profile.city,profile.neighbourhood,profile.street_address,profile.delivery_instructions].filter(Boolean).join(', ').slice(0,500);}
+function formatCustomerDeliveryAddress(profile=window.customerDeliveryProfile){if(!profile)return '';return [profile.street_address,profile.neighbourhood,profile.city,profile.region,profile.country,profile.delivery_instructions?'Delivery directions: '+profile.delivery_instructions:''].filter(Boolean).join(', ').slice(0,800);}
+function ensureCustomerTailoringAddressField(){
+ const form=$('tailoringForm'),notes=$('tailorNotes');if(!form||$('tailorDeliveryAddress'))return;
+ const panel=document.createElement('div');panel.className='tailor-delivery-address-panel';panel.innerHTML='<label for="tailorDeliveryAddress"><strong>Delivery address for this tailoring request</strong><textarea id="tailorDeliveryAddress" rows="3" maxlength="800" placeholder="Your saved delivery address will appear here. You can edit it for this request."></textarea></label><small>Copied from My delivery address. You can adjust it for this request without changing your saved profile.</small>';
+ const style=document.createElement('style');style.textContent='.tailor-delivery-address-panel{margin:14px 0;padding:13px;border:1px solid #c7d9eb;border-left:4px solid #781f3a;border-radius:10px;background:#f7faff}.tailor-delivery-address-panel label{display:block;color:#193f65;font-size:13px}.tailor-delivery-address-panel textarea{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:10px;border:1px solid #bdcddd;border-radius:8px;font:inherit;min-height:76px}.tailor-delivery-address-panel small{display:block;margin-top:6px;color:#536b84;font-size:11px}';document.head.appendChild(style);
+ if(notes){const anchor=notes.closest('label')||notes.parentElement;anchor.insertAdjacentElement('afterend',panel);}else{const submit=$('tailorSubmit');if(submit)submit.parentElement.insertAdjacentElement('beforebegin',panel);else form.append(panel);}
+}
+function customerDeliveryAddressText(profile=window.customerDeliveryProfile){const field=$('tailorDeliveryAddress');return (field?.value||formatCustomerDeliveryAddress(profile)).trim().slice(0,800);}
 async function loadCustomerDeliveryProfile(db,user){
- ensureCustomerDeliveryAddressPanel();if(!$('customerDeliveryAddressPanel'))return;
+ ensureCustomerDeliveryAddressPanel();ensureCustomerTailoringAddressField();if(!$('customerDeliveryAddressPanel'))return;
  const status=$('deliveryProfileMessage');const {data,error}=await db.from('customer_delivery_profiles').select('*').eq('user_id',user.id).maybeSingle();
  if(error){status.textContent='Delivery profile is not available yet. Please apply the P&Q Development database update first.';return;}
  const p=data||{user_id:user.id,full_name:user.user_metadata?.full_name||'',phone:user.user_metadata?.phone||'',country:user.user_metadata?.region||'Kenya',region:'',city:'',neighbourhood:'',street_address:'',delivery_instructions:''};window.customerDeliveryProfile=p;
@@ -98,7 +105,7 @@ async function loadCustomerDeliveryProfile(db,user){
  Object.entries(values).forEach(([id,value])=>{if($(id))$(id).value=value||'';});
  if($('tailorCustomerName')&&!$('tailorCustomerName').value)$('tailorCustomerName').value=p.full_name||'';
  if($('tailorCustomerPhone')&&!$('tailorCustomerPhone').value)$('tailorCustomerPhone').value=p.phone||'';
- if($('tailorCountry'))$('tailorCountry').value=p.country||'Kenya';
+ if($('tailorCountry'))$('tailorCountry').value=p.country||'Kenya';if($('tailorDeliveryAddress')&&!$('tailorDeliveryAddress').value)$('tailorDeliveryAddress').value=formatCustomerDeliveryAddress(p);
  status.textContent=data?'Your saved delivery details are ready to use.':'Add your delivery details and save them here before your first order or tailoring request.';
 }
 async function saveCustomerDeliveryProfile(event){
@@ -107,7 +114,7 @@ async function saveCustomerDeliveryProfile(event){
  const profile={user_id:user.id,full_name:$('deliveryProfileName').value.trim(),phone:$('deliveryProfilePhone').value.trim(),country:$('deliveryProfileCountry').value,region:$('deliveryProfileRegion').value.trim(),city:$('deliveryProfileCity').value.trim(),neighbourhood:$('deliveryProfileNeighbourhood').value.trim(),street_address:$('deliveryProfileStreet').value.trim(),delivery_instructions:$('deliveryProfileInstructions').value.trim(),updated_at:new Date().toISOString()};
  if(profile.full_name.length<2||profile.phone.replace(/[^0-9]/g,'').length<7||profile.city.length<2||profile.street_address.length<3){status.textContent='Please complete your name, valid phone number, town/city and street/building details.';return;}
  button.disabled=true;button.textContent='Saving…';status.textContent='';
- try{const {error}=await db.from('customer_delivery_profiles').upsert(profile,{onConflict:'user_id'});if(error)throw error;window.customerDeliveryProfile=profile;if($('tailorCustomerName'))$('tailorCustomerName').value=profile.full_name;if($('tailorCustomerPhone'))$('tailorCustomerPhone').value=profile.phone;if($('tailorCountry'))$('tailorCountry').value=profile.country;status.textContent='Delivery address saved. It will be prefilled for your next order and tailoring request.';}
+ try{const {error}=await db.from('customer_delivery_profiles').upsert(profile,{onConflict:'user_id'});if(error)throw error;window.customerDeliveryProfile=profile;if($('tailorCustomerName'))$('tailorCustomerName').value=profile.full_name;if($('tailorCustomerPhone'))$('tailorCustomerPhone').value=profile.phone;if($('tailorCountry'))$('tailorCountry').value=profile.country;if($('tailorDeliveryAddress'))$('tailorDeliveryAddress').value=formatCustomerDeliveryAddress(profile);status.textContent='Delivery address saved. It will be prefilled for your next order and tailoring request.';}
  catch(error){status.textContent='Could not save your delivery address: '+(error.message||'Please try again.');}
  finally{button.disabled=false;button.textContent='Save delivery address';}
 }
@@ -373,14 +380,14 @@ renderMeasurementFields();
 
 const statusText={delivered:'Delivered',submitted:'Submitted',under_review:'Under review',awaiting_measurements:'Awaiting measurements',quoted:'Quoted',approved:'Approved',deposit_pending:'Deposit pending',in_progress:'In progress',ready:'Ready',completed:'Completed',declined:'Declined'};
 let editingTailoringId=null, existingReferenceImage='', removeExistingImage=false;
-function resetTailoringEditor(){editingTailoringId=null;existingReferenceImage='';removeExistingImage=false;$('tailoringForm').reset();renderMeasurementFields();$('tailorSubmit').textContent='Submit tailoring request';$('tailorCancelEdit')?.classList.add('hidden');$('tailorRemoveImage')?.classList.add('hidden');$('tailorImageStatus').textContent='';}
+function resetTailoringEditor(){editingTailoringId=null;existingReferenceImage='';removeExistingImage=false;$('tailoringForm').reset();if($('tailorDeliveryAddress'))$('tailorDeliveryAddress').value=formatCustomerDeliveryAddress();renderMeasurementFields();$('tailorSubmit').textContent='Submit tailoring request';$('tailorCancelEdit')?.classList.add('hidden');$('tailorRemoveImage')?.classList.add('hidden');$('tailorImageStatus').textContent='';}
 window.cancelTailoringEdit=()=>{resetTailoringEditor();$('tailorMessage').textContent='Editing cancelled.';};
 window.editTailoringRequest=async id=>{
  const db=supa();if(!db)return;$('tailorMessage').textContent='Loading request…';
  try{const {data:r,error}=await db.from('tailoring_requests').select('*').eq('id',id).single();if(error)throw error;
  if(!['submitted','under_review','awaiting_measurements'].includes(r.status))throw new Error('This request has progressed too far for online editing. Please contact the store.');
  editingTailoringId=r.id;existingReferenceImage=r.reference_image_url||'';removeExistingImage=false;
- $('tailorGarment').value=r.garment_type||'';$('tailorCountry').value=r.country||'Kenya';$('tailorFabric').value=r.fabric||'';$('tailorColour').value=r.colour||'';$('tailorDate').value=r.desired_completion_date||'';$('tailorStyle').value=r.style_preferences||'';loadMeasurementValues(r.measurements||'');$('tailorNotes').value=r.special_instructions||'';$('tailorCustomerName').value=r.customer_name||'';$('tailorCustomerPhone').value=r.customer_phone||'';$('tailorImage').value='';
+ $('tailorGarment').value=r.garment_type||'';$('tailorCountry').value=r.country||'Kenya';$('tailorFabric').value=r.fabric||'';$('tailorColour').value=r.colour||'';$('tailorDate').value=r.desired_completion_date||'';$('tailorStyle').value=r.style_preferences||'';loadMeasurementValues(r.measurements||'');$('tailorNotes').value=r.special_instructions||'';$('tailorCustomerName').value=r.customer_name||'';$('tailorCustomerPhone').value=r.customer_phone||'';ensureCustomerTailoringAddressField();if($('tailorDeliveryAddress'))$('tailorDeliveryAddress').value=r.delivery_address||formatCustomerDeliveryAddress();$('tailorImage').value='';
  $('tailorImageStatus').textContent=existingReferenceImage?'A private reference image is attached. You can keep it, replace it, or remove it.':'No reference image attached.';
  $('tailorSubmit').textContent='Save corrections';$('tailorCancelEdit').classList.remove('hidden');$('tailorRemoveImage').classList.toggle('hidden',!existingReferenceImage);$('tailorMessage').textContent='Editing '+r.reference_code+'. Your reference number will stay the same.';$('tailoringForm').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){$('tailorMessage').textContent='Could not open request: '+e.message;}
