@@ -133,6 +133,7 @@ document.getElementById('checkoutStart').onclick=async()=>{
  const {data:{session}}=await window.OPQ_SUPABASE.auth.getSession();
  if(!session){window.location.href='account.html?return=checkout';return;}
  checkoutForm.hidden=false;document.getElementById('checkoutStart').hidden=true;document.getElementById('checkoutMessage').textContent='';
+  try{const {data:profile}=await window.OPQ_SUPABASE.from('customer_delivery_profiles').select('full_name,phone,country,region,city,neighbourhood,street_address,delivery_instructions').eq('user_id',session.user.id).maybeSingle();if(profile){const name=document.getElementById('checkoutName'),phone=document.getElementById('checkoutPhone'),country=document.getElementById('checkoutCountry'),address=document.getElementById('checkoutAddress');if(name&&!name.value)name.value=profile.full_name||'';if(phone&&!phone.value)phone.value=profile.phone||'';if(country&&[...country.options].some(o=>o.value===profile.country||o.text===profile.country))country.value=profile.country;const savedAddress=[profile.region,profile.city,profile.neighbourhood,profile.street_address,profile.delivery_instructions].filter(Boolean).join(', ');if(address&&!address.value)address.value=savedAddress;}}catch(profileError){console.warn('Saved delivery profile could not be loaded for checkout:',profileError);}
 };
 document.getElementById('checkoutCancel').onclick=()=>{checkoutForm.hidden=true;document.getElementById('checkoutStart').hidden=false};
 checkoutForm.onsubmit=async e=>{
