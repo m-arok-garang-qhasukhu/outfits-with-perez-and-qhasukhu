@@ -80,6 +80,38 @@ async function loadCustomerProfile(db,user){
   else{$('customerProfilePhotoStatus').textContent='Your saved photo could not be loaded. You can upload it again.';img.classList.add('hidden');fallback.classList.remove('hidden');remove.classList.remove('hidden');}
  }else{img.removeAttribute('src');img.classList.add('hidden');fallback.classList.remove('hidden');remove.classList.add('hidden');}
 }
+
+function ensureCustomerDeliveryAddressPanel(){
+ if($('customerDeliveryAddressPanel'))return;const overview=$('customerOverview');if(!overview)return;
+ const panel=document.createElement('section');panel.id='customerDeliveryAddressPanel';panel.className='account-card customer-delivery-profile';
+ panel.innerHTML='<h2>My delivery address</h2><p class="muted">Save your details once. P&Q will use them to prefill product checkout and custom tailoring requests. Update them whenever you move.</p><form id="customerDeliveryAddressForm"><div class="account-grid"><label class="account-field">Full name<input id="deliveryProfileName" required maxlength="120" autocomplete="name"></label><label class="account-field">Phone number<input id="deliveryProfilePhone" required maxlength="30" autocomplete="tel"></label><label class="account-field">Country<select id="deliveryProfileCountry" required><option>Kenya</option><option>Uganda</option><option>South Sudan</option><option>Rwanda</option><option>Burundi</option><option>Tanzania</option></select></label><label class="account-field">County / region<input id="deliveryProfileRegion" maxlength="100" placeholder="e.g. Nairobi County"></label><label class="account-field">Town / city<input id="deliveryProfileCity" maxlength="100" required placeholder="e.g. Nairobi"></label><label class="account-field">Estate / neighbourhood<input id="deliveryProfileNeighbourhood" maxlength="120" placeholder="e.g. Kilimani"></label><label class="account-field" style="grid-column:1/-1">Street, building and house number<input id="deliveryProfileStreet" maxlength="180" required placeholder="Street, building name, house / apartment number"></label><label class="account-field" style="grid-column:1/-1">Additional delivery directions<textarea id="deliveryProfileInstructions" rows="2" maxlength="300" placeholder="Landmarks, gate instructions or rider directions"></textarea></label></div><div class="account-actions"><button class="btn btn-dark" id="saveDeliveryProfile" type="submit">Save delivery address</button></div><p id="deliveryProfileMessage" class="muted" role="status" aria-live="polite"></p></form>';
+ const style=document.createElement('style');style.textContent='.customer-delivery-profile{border-left:4px solid #781f3a!important}.customer-delivery-profile h2{margin-top:0}.customer-delivery-profile .account-grid{margin-top:14px}';document.head.appendChild(style);overview.insertAdjacentElement('afterend',panel);
+ panel.querySelector('#customerDeliveryAddressForm').addEventListener('submit',saveCustomerDeliveryProfile);
+}
+function customerDeliveryAddressText(profile=window.customerDeliveryProfile){if(!profile)return '';return [profile.region,profile.city,profile.neighbourhood,profile.street_address,profile.delivery_instructions].filter(Boolean).join(', ').slice(0,500);}
+async function loadCustomerDeliveryProfile(db,user){
+ ensureCustomerDeliveryAddressPanel();if(!$('customerDeliveryAddressPanel'))return;
+ const status=$('deliveryProfileMessage');const {data,error}=await db.from('customer_delivery_profiles').select('*').eq('user_id',user.id).maybeSingle();
+ if(error){status.textContent='Delivery profile is not available yet. Please apply the P&Q Development database update first.';return;}
+ const p=data||{user_id:user.id,full_name:user.user_metadata?.full_name||'',phone:user.user_metadata?.phone||'',country:user.user_metadata?.region||'Kenya',region:'',city:'',neighbourhood:'',street_address:'',delivery_instructions:''};window.customerDeliveryProfile=p;
+ const values={deliveryProfileName:p.full_name,deliveryProfilePhone:p.phone,deliveryProfileCountry:p.country||'Kenya',deliveryProfileRegion:p.region,deliveryProfileCity:p.city,deliveryProfileNeighbourhood:p.neighbourhood,deliveryProfileStreet:p.street_address,deliveryProfileInstructions:p.delivery_instructions};
+ Object.entries(values).forEach(([id,value])=>{if($(id))$(id).value=value||'';});
+ if($('tailorCustomerName')&&!$('tailorCustomerName').value)$('tailorCustomerName').value=p.full_name||'';
+ if($('tailorCustomerPhone')&&!$('tailorCustomerPhone').value)$('tailorCustomerPhone').value=p.phone||'';
+ if($('tailorCountry'))$('tailorCountry').value=p.country||'Kenya';
+ status.textContent=data?'Your saved delivery details are ready to use.':'Add your delivery details and save them here before your first order or tailoring request.';
+}
+async function saveCustomerDeliveryProfile(event){
+ event.preventDefault();const db=supa(),button=$('saveDeliveryProfile'),status=$('deliveryProfileMessage');if(!db)return;
+ const {data:{user},error:userError}=await db.auth.getUser();if(userError||!user){status.textContent='Please sign in again to save your delivery address.';return;}
+ const profile={user_id:user.id,full_name:$('deliveryProfileName').value.trim(),phone:$('deliveryProfilePhone').value.trim(),country:$('deliveryProfileCountry').value,region:$('deliveryProfileRegion').value.trim(),city:$('deliveryProfileCity').value.trim(),neighbourhood:$('deliveryProfileNeighbourhood').value.trim(),street_address:$('deliveryProfileStreet').value.trim(),delivery_instructions:$('deliveryProfileInstructions').value.trim(),updated_at:new Date().toISOString()};
+ if(profile.full_name.length<2||profile.phone.replace(/[^0-9]/g,'').length<7||profile.city.length<2||profile.street_address.length<3){status.textContent='Please complete your name, valid phone number, town/city and street/building details.';return;}
+ button.disabled=true;button.textContent='Saving…';status.textContent='';
+ try{const {error}=await db.from('customer_delivery_profiles').upsert(profile,{onConflict:'user_id'});if(error)throw error;window.customerDeliveryProfile=profile;if($('tailorCustomerName'))$('tailorCustomerName').value=profile.full_name;if($('tailorCustomerPhone'))$('tailorCustomerPhone').value=profile.phone;if($('tailorCountry'))$('tailorCountry').value=profile.country;status.textContent='Delivery address saved. It will be prefilled for your next order and tailoring request.';}
+ catch(error){status.textContent='Could not save your delivery address: '+(error.message||'Please try again.');}
+ finally{button.disabled=false;button.textContent='Save delivery address';}
+}
+
 async function uploadCustomerProfilePhoto(event){
  const input=event.currentTarget,file=input.files?.[0],db=supa();if(!file)return;
  const status=$('customerProfilePhotoStatus'),button=$('customerProfileRemovePhoto');
@@ -289,7 +321,7 @@ async function loadAccount(){
  if(passwordRecoveryMode){showPasswordReset();return}
  if(!session){$('authCard').classList.remove('hidden');$('ordersCard').classList.add('hidden');return}
  const savedName=session.user.user_metadata?.full_name||session.user.user_metadata?.name||'';if($('tailorCustomerName')&&!$('tailorCustomerName').value)$('tailorCustomerName').value=savedName;
- $('authCard').classList.add('hidden');$('ordersCard').classList.remove('hidden');ensureCustomerDashboardTools();ensureCustomerProfilePanel();ensureCustomerDashboardNavigation();await loadCustomerProfile(db,session.user);$('ordersMessage').textContent='Loading your orders…';
+ $('authCard').classList.add('hidden');$('ordersCard').classList.remove('hidden');ensureCustomerDashboardTools();ensureCustomerProfilePanel();ensureCustomerDashboardNavigation();await loadCustomerProfile(db,session.user);await loadCustomerDeliveryProfile(db,session.user);$('ordersMessage').textContent='Loading your orders…';
  const orders=[];const batchSize=500;
  for(let from=0;;from+=batchSize){const {data:batch,error}=await db.from('orders').select('id,customer_name,status,payment_status,total_kes,created_at,archived_at,cancellation_status,cancellation_admin_note,order_items(id,product_id,product_name,quantity,size,unit_price_kes)').order('created_at',{ascending:false}).range(from,from+batchSize-1);if(error){$('ordersMessage').textContent='Could not load your orders: '+error.message;return;}orders.push(...(batch||[]));if(!batch||batch.length<batchSize)break;}
  window.customerOrdersCache=orders;await loadCustomerNotifications(db);await refreshCustomerReviewStatuses();const active=orders.filter(o=>!o.archived_at),archived=orders.filter(o=>o.archived_at);updateCustomerOverview(orders,window.customerTailoringCache||[]);
@@ -380,12 +412,12 @@ $('tailoringForm')?.addEventListener('submit',async e=>{
   }
   const fields={p_garment_type:$('tailorGarment').value,p_fabric:$('tailorFabric').value.trim(),p_colour:$('tailorColour').value.trim(),p_style_preferences:$('tailorStyle').value.trim(),p_measurements:collectMeasurementValues(),p_reference_image_url:imageUrl,p_special_instructions:$('tailorNotes').value.trim()+'\n[Terms & Policies accepted: P&Q-2026-01 at '+new Date().toISOString()+']',p_desired_completion_date:$('tailorDate').value||null,p_country:$('tailorCountry').value};
   if(editingTailoringId){
-   const {data,error}=await db.rpc('update_customer_tailoring_request',{p_request_id:editingTailoringId,...fields,p_customer_name:$('tailorCustomerName').value.trim(),p_customer_phone:$('tailorCustomerPhone').value.trim()});if(error)throw error;
+   const {data,error}=await db.rpc('update_customer_tailoring_request_with_address',{p_request_id:editingTailoringId,...fields,p_customer_name:$('tailorCustomerName').value.trim(),p_customer_phone:$('tailorCustomerPhone').value.trim(),p_delivery_address:customerDeliveryAddressText()});if(error)throw error;
    const oldPath=data?.old_reference_image_url;if(oldPath&&oldPath!==imageUrl){const {error:removeError}=await db.storage.from('tailoring-references').remove([oldPath]);if(removeError)msg.textContent='Corrections saved, but the old private image could not be removed. Please contact the store.';}
    if(!msg.textContent.startsWith('Corrections saved'))msg.textContent='Corrections saved for '+data.reference_code+'. Your original request and reference number are unchanged.';
    resetTailoringEditor();
   }else{
-   const {data,error}=await db.rpc('submit_tailoring_request_with_contact',{...fields,p_customer_name:$('tailorCustomerName').value.trim(),p_customer_phone:$('tailorCustomerPhone').value.trim()});if(error)throw error;
+   const {data,error}=await db.rpc('submit_tailoring_request_with_contact_and_address',{...fields,p_customer_name:$('tailorCustomerName').value.trim(),p_customer_phone:$('tailorCustomerPhone').value.trim(),p_delivery_address:customerDeliveryAddressText()});if(error)throw error;
    const ref=data.reference_code;const waText='Hello Outfits with Perez & Qhasukhu. I have submitted a custom tailoring request. Reference: '+ref+'. Customer: '+$('tailorCustomerName').value.trim()+'. Phone: '+$('tailorCustomerPhone').value.trim()+'. Garment: '+$('tailorGarment').value+'. Country: '+$('tailorCountry').value+'. Please guide me on the next steps.';
    msg.innerHTML='Request submitted. Your reference is <strong>'+escapeHtml(ref)+'</strong>. The team will review it before confirming price, timing or deposit. <a href="https://wa.me/254799281744?text='+encodeURIComponent(waText)+'" target="_blank" rel="noopener">Continue on WhatsApp</a>';$('tailoringForm').reset();
   }
