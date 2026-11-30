@@ -49,6 +49,8 @@ async function render(){
  const totalPages=Math.max(1,Math.ceil(filtered.length/productAdminPageSize));productAdminPage=Math.min(Math.max(1,productAdminPage),totalPages);
  const start=(productAdminPage-1)*productAdminPageSize,visible=filtered.slice(start,start+productAdminPageSize);
  $('count').textContent=term?'('+filtered.length+' matching / '+p.length+' total)':'('+p.length+' total)';
+ const tracked=p.filter(x=>x.stockQuantity!==null&&x.stockQuantity!==undefined),outOfStock=tracked.filter(x=>Number(x.stockQuantity)===0),lowStock=tracked.filter(x=>Number(x.stockQuantity)>0&&Number(x.stockQuantity)<=Number(x.lowStockThreshold??3)),notTracked=p.length-tracked.length,unavailable=p.filter(x=>x.available===false).length;
+ const inventorySummary=$('inventorySummary');if(inventorySummary)inventorySummary.innerHTML='<span class="status unavailable">'+outOfStock.length+' out of stock</span><span class="status unavailable">'+lowStock.length+' low stock</span><span class="status">'+notTracked+' not tracked</span><span class="status">'+unavailable+' marked unavailable</span><span class="status available">'+(p.length-outOfStock.length-unavailable)+' listed as available</span>';
  $('rows').innerHTML=visible.map(x=>{
  const image=x.image?'<img class="admin-thumb" src="'+esc(x.image)+'" alt="">':'—';
  const inventory=x.stockQuantity===null||x.stockQuantity===undefined?'<span class="status">Not tracked</span>':x.stockQuantity===0?'<span class="status unavailable">Out of stock</span>':x.stockQuantity<=Number(x.lowStockThreshold??3)?'<span class="status unavailable">Low: '+x.stockQuantity+'</span>':'<span class="status available">'+x.stockQuantity+' in stock</span>';
