@@ -27,7 +27,6 @@ using (exists (select 1 from public.admin_users a where a.user_id = auth.uid()))
 
 revoke all on public.order_deletion_audit from anon, authenticated;
 grant select on public.order_deletion_audit to authenticated;
-grant usage, select on sequence public.order_deletion_audit_id_seq to authenticated;
 
 create or replace function public.delete_own_approved_cancelled_order(p_order_id uuid)
 returns void
