@@ -37,7 +37,7 @@
    panel.querySelector('small').textContent=percent===100?'All required details are complete. Ready to submit.':(fields.length-done)+' required '+(fields.length-done===1?'field':'fields')+' remaining.';
   };
   form.addEventListener('input',update);form.addEventListener('change',update);
-  new MutationObserver(update).observe(form,{childList:true,subtree:true,attributes:true,attributeFilter:['required','disabled','hidden']});
+  new MutationObserver(mutations=>{if(mutations.some(mutation=>!panel.contains(mutation.target)))update();}).observe(form,{childList:true,subtree:true,attributes:true,attributeFilter:['required','disabled','hidden']});
   update();
  }
  function updateNotificationBadge(count){
