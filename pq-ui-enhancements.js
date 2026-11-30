@@ -52,6 +52,6 @@
  }
  window.PQUI={decorateFields,updateNotificationBadge};
  document.addEventListener('DOMContentLoaded',()=>{
-  decorateFields();attachProgress('checkoutForm','Checkout progress');attachProgress('tailoringForm','Request progress');attachProgress('faqQuestionForm','FAQ question progress');
+  decorateFields();attachProgress('checkoutForm','Checkout progress');attachProgress('tailoringForm','Request progress');
  });
 })();
