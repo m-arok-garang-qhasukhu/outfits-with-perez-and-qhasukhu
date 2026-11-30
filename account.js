@@ -306,7 +306,8 @@ const CUSTOMER_NOTIFICATIONS_PAGE_SIZE=40;
 function renderCustomerNotifications(){
  const host=$('customerNotificationsList');if(!host)return;
  const rows=customerNotificationsRows;
- host.innerHTML=rows.length?rows.map(n=>'<article class="customer-notification '+(!n.read_at?'unread':'')+'"><div><strong>'+escapeHtml(n.title)+'</strong><p>'+escapeHtml(n.message)+'</p><small>'+new Date(n.created_at).toLocaleString()+'</small></div>'+(!n.read_at?'<button type="button" onclick="markCustomerNotificationRead(\\''+n.id+'\\')">Mark as read</button>':'<small>Read</small>')+'</article>').join(''):'<p class="muted">You’re all caught up. New order and tailoring updates will appear here.</p>';
+ host.innerHTML=rows.length?rows.map(n=>'<article class="customer-notification '+(!n.read_at?'unread':'')+'"><div><strong>'+escapeHtml(n.title)+'</strong><p>'+escapeHtml(n.message)+'</p><small>'+new Date(n.created_at).toLocaleString()+'</small></div>'+(!n.read_at?'<button type="button" data-notification-id="'+escapeHtml(n.id)+'">Mark as read</button>':'<small>Read</small>')+'</article>').join(''):'<p class="muted">You’re all caught up. New order and tailoring updates will appear here.</p>';
+ host.querySelectorAll('[data-notification-id]').forEach(button=>button.addEventListener('click',()=>window.markCustomerNotificationRead(button.dataset.notificationId)));
  const more=$('loadOlderCustomerNotifications');if(more)more.hidden=!customerNotificationsHasMore;
  const markAll=$('markAllNotificationsRead');if(markAll)markAll.disabled=customerNotificationsUnreadCount===0;
  if(window.PQUI?.updateNotificationBadge)window.PQUI.updateNotificationBadge(customerNotificationsUnreadCount);
