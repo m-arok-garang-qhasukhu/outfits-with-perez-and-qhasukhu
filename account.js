@@ -304,7 +304,7 @@ async function loadCustomerNotifications(db=supa()){
  const {data,error}=await db.from('customer_notifications').select('id,title,message,record_type,record_id,created_at,read_at').order('created_at',{ascending:false}).limit(40);
  if(error){host.innerHTML='<p class="muted">Notifications could not be loaded: '+escapeHtml(error.message)+'</p>';return;}
  const rows=data||[],unread=rows.filter(n=>!n.read_at).length;
- const count=$('customerUnreadCount');if(count)count.textContent=unread+' unread';
+ const count=$('customerUnreadCount');if(count){count.textContent=unread+' unread';count.classList.toggle('has-unread',unread>0);}window.PQUI?.updateNotificationBadge(unread);
  const markAll=$('markAllNotificationsRead');if(markAll)markAll.disabled=unread===0;
  host.innerHTML=rows.length?rows.map(n=>'<article class="customer-notification '+(!n.read_at?'unread':'')+'"><div><strong>'+escapeHtml(n.title)+'</strong><p>'+escapeHtml(n.message)+'</p><small>'+new Date(n.created_at).toLocaleString()+'</small></div>'+(!n.read_at?'<button type="button" onclick="markCustomerNotificationRead(\''+n.id+'\')">Mark as read</button>':'<small>Read</small>')+'</article>').join(''):'<p class="muted">You’re all caught up. New order and tailoring updates will appear here.</p>';
 }
