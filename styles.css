@@ -682,3 +682,10 @@ footer a:hover{color:#fff}
 .footer-email-icon{width:17px;height:17px;display:block;color:#c6a365;transition:transform .18s ease,color .18s ease}
 .footer-support a:hover .footer-email-icon{color:#fff;transform:translateY(-2px)}
 .footer-support a span{font-size:11px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+
+
+/* V34 — soften the four homepage trust-strip tiles to match the rounded catalogue styling */
+.public-homepage .trust-strip>div{
+  border-radius:10px;
+  overflow:hidden;
+}
