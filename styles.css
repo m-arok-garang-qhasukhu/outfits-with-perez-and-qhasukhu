@@ -721,3 +721,10 @@ footer a:hover{color:#fff}
 .public-homepage .shop-tools .filters .filter{
   border-radius:10px;
 }
+
+
+/* V38 — round the storefront product cards, including their image corners */
+.public-homepage .product-card{
+  border-radius:12px;
+  overflow:hidden;
+}
