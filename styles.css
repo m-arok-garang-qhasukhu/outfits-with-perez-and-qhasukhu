@@ -656,3 +656,9 @@ footer a:hover{color:#fff}
 }
 .pq-quote-input-wrap .pq-quote-input:focus{border:0!important;box-shadow:none!important;outline:none}
 .pq-quote-input-wrap .pq-quote-input::placeholder{color:#98a1ac;font-weight:400}
+
+/* V30 — compact customer currency selector */
+.pq-currency-switch{display:flex;align-items:center;gap:6px;margin:0 12px 0 0;white-space:nowrap;font-size:9px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+.pq-currency-switch select{max-width:138px;min-height:34px;padding:6px 22px 6px 8px;border:1px solid var(--line);border-radius:3px;background:#fffdf8;color:var(--ink);font:600 10px "DM Sans",Arial,sans-serif;cursor:pointer}
+@media(max-width:900px){.pq-currency-switch{order:2;margin:0 8px 0 auto}.pq-currency-switch>span{display:none}.pq-currency-switch select{max-width:112px}.menu-btn{order:1}.cart-btn{order:3;margin-left:8px}}
+@media(max-width:550px){.pq-currency-switch select{max-width:96px;padding:5px 16px 5px 6px;font-size:9px}.pq-currency-switch{margin-right:4px}}
