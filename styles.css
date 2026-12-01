@@ -712,3 +712,12 @@ footer a:hover{color:#fff}
   border-radius:12px;
   overflow:hidden;
 }
+
+
+/* V37 — round homepage hero action bars and catalogue category filter buttons */
+.public-homepage .hero-actions .btn{
+  border-radius:12px;
+}
+.public-homepage .shop-tools .filters .filter{
+  border-radius:10px;
+}
