@@ -689,3 +689,19 @@ footer a:hover{color:#fff}
   border-radius:10px;
   overflow:hidden;
 }
+
+
+/* V35 — green contact cards in the Let's Talk section; preserve the maroon support bar */
+.public-homepage .contact-cards a:not(:last-child){
+  background:#1f6848;
+  border-color:#1f6848;
+  color:#fff;
+}
+.public-homepage .contact-cards a:not(:last-child) small,
+.public-homepage .contact-cards a:not(:last-child) strong{
+  color:#fff;
+}
+.public-homepage .contact-cards a:not(:last-child):hover{
+  background:#18563b;
+  border-color:#18563b;
+}
