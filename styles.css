@@ -705,3 +705,10 @@ footer a:hover{color:#fff}
   background:#18563b;
   border-color:#18563b;
 }
+
+
+/* V36 — round the Let's Talk contact cards to match the product-card styling */
+.public-homepage .contact-cards a{
+  border-radius:12px;
+  overflow:hidden;
+}
