@@ -668,3 +668,9 @@ footer a:hover{color:#fff}
 @media(max-width:550px){.pq-currency-switch select{max-width:96px;padding:5px 16px 5px 6px;font-size:9px}.pq-currency-switch{margin-right:4px}}
 
 .currency-disclaimer{display:block;margin:8px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
+
+
+/* V30 — currency selector label and compact catalogue currency marker */
+.pq-currency-switch>span{color:#FFD700!important;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.pq-product-price-wrap{display:inline-flex;flex-direction:column;align-items:flex-end;gap:5px;line-height:1.15}
+.pq-product-currency{display:inline-flex;align-items:center;justify-content:center;min-width:35px;padding:3px 7px;border-radius:3px;background:#FFD700;color:#111!important;font-size:9px;font-weight:900;letter-spacing:.06em;line-height:1.2;text-transform:uppercase}
