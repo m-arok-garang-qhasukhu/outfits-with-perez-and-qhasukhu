@@ -889,11 +889,16 @@ footer a:hover{color:#fff}
   letter-spacing:.07em;font-size:9px;line-height:1.4;
 }
 .public-homepage .modal-actions .share-product-btn{
-  background:#f1e7d4!important;color:#6d5125!important;
-  border:1px solid #c6a365!important;
+  background:linear-gradient(135deg,#d9b873 0%,#c6a365 52%,#b58b49 100%)!important;
+  color:#10243d!important;
+  border:1px solid #a77c3b!important;
+  box-shadow:0 5px 14px rgba(166,124,59,.24);
+  font-weight:800;
 }
 .public-homepage .modal-actions .share-product-btn:hover{
-  background:#e8d7b8!important;border-color:#aa874b!important;
+  background:linear-gradient(135deg,#c9a45e 0%,#b58b49 100%)!important;
+  border-color:#8f682f!important;
+  box-shadow:0 7px 17px rgba(166,124,59,.3);
 }
 .public-homepage .modal-actions .btn-dark{
   background:#76243d!important;color:#fff!important;border-color:#76243d!important;
