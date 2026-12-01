@@ -18,12 +18,15 @@
   };
   function detectCurrency() {
     try {
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (zoneCurrency[zone]) return zoneCurrency[zone];
+    } catch (_) {}
+    try {
       const region = new Intl.Locale(navigator.language).region;
       const regionMap = {KE:'KES',US:'USD',GB:'GBP',IE:'EUR',DE:'EUR',FR:'EUR',ES:'EUR',IT:'EUR',NL:'EUR',BE:'EUR',AT:'EUR',PT:'EUR',FI:'EUR',GR:'EUR',CY:'EUR',MT:'EUR',LU:'EUR',EE:'EUR',LV:'EUR',LT:'EUR',SK:'EUR',SI:'EUR',HR:'EUR',UG:'UGX',SS:'SSP',TZ:'TZS',RW:'RWF',BI:'BIF',CA:'CAD',AU:'AUD'};
       if (regionMap[region]) return regionMap[region];
     } catch (_) {}
-    try { return zoneCurrency[Intl.DateTimeFormat().resolvedOptions().timeZone] || 'KES'; }
-    catch (_) { return 'KES'; }
+    return 'KES';
   }
   let rates = {KES:1};
   let detected = detectCurrency();
