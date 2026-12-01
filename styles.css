@@ -662,3 +662,5 @@ footer a:hover{color:#fff}
 .pq-currency-switch select{max-width:138px;min-height:34px;padding:6px 22px 6px 8px;border:1px solid var(--line);border-radius:3px;background:#fffdf8;color:var(--ink);font:600 10px "DM Sans",Arial,sans-serif;cursor:pointer}
 @media(max-width:900px){.pq-currency-switch{order:2;margin:0 8px 0 auto}.pq-currency-switch>span{display:none}.pq-currency-switch select{max-width:112px}.menu-btn{order:1}.cart-btn{order:3;margin-left:8px}}
 @media(max-width:550px){.pq-currency-switch select{max-width:96px;padding:5px 16px 5px 6px;font-size:9px}.pq-currency-switch{margin-right:4px}}
+
+.currency-disclaimer{display:block;margin:8px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
