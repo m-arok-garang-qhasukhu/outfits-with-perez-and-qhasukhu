@@ -728,3 +728,10 @@ footer a:hover{color:#fff}
   border-radius:12px;
   overflow:hidden;
 }
+
+
+/* V39 — round the Shop Your Style category displays */
+.public-homepage .category-tile{
+  border-radius:12px;
+  overflow:hidden;
+}
