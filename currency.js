@@ -5,7 +5,7 @@
   const supported = [
     ['KES','Kenyan Shilling'],['USD','US Dollar'],['GBP','British Pound'],
     ['EUR','Euro'],['SSP','South Sudanese Pound'],['UGX','Ugandan Shilling'],
-    ['TZS','Tanzanian Shilling'],['RWF','Rwandan Franc'],['CAD','Canadian Dollar'],
+    ['TZS','Tanzanian Shilling'],['RWF','Rwandan Franc'],['BIF','Burundian Franc'],['CAD','Canadian Dollar'],
     ['AUD','Australian Dollar']
   ];
   const zoneCurrency = {
