@@ -735,3 +735,107 @@ footer a:hover{color:#fff}
   border-radius:12px;
   overflow:hidden;
 }
+
+
+/* V40 — red, readable and neatly aligned How to Use guide */
+#guideBackdrop .modal{
+  display:block;
+  width:min(900px,100%);
+  max-width:900px;
+  max-height:88vh;
+  overflow-y:auto;
+  position:relative;
+  padding:38px clamp(20px,4vw,48px);
+  background:#8f1835;
+  color:#fff;
+  border:1px solid #b94a64;
+  border-radius:16px;
+  box-shadow:0 24px 70px rgba(0,0,0,.32);
+  text-align:left;
+  line-height:1.65;
+}
+#guideBackdrop .modal .eyebrow{
+  color:#ffd9e1;
+  text-align:center;
+  letter-spacing:.16em;
+  margin:0 0 8px;
+}
+#guideBackdrop .modal h2{
+  color:#fff;
+  text-align:center;
+  font-family:"Playfair Display",serif;
+  font-size:clamp(25px,4vw,34px);
+  line-height:1.2;
+  margin:0 42px 12px;
+}
+#guideBackdrop .modal>p:not(.eyebrow){
+  color:#ffeaf0;
+  text-align:center;
+  margin:0 auto 22px;
+  max-width:680px;
+}
+#guideBackdrop .modal ol{
+  margin:0;
+  padding-left:25px;
+  display:grid;
+  gap:13px;
+  text-align:left;
+}
+#guideBackdrop .modal ol li{
+  color:#fff;
+  padding-left:5px;
+  line-height:1.65;
+  font-size:14px;
+}
+#guideBackdrop .modal ol li::marker{
+  color:#ffd166;
+  font-weight:800;
+}
+#guideBackdrop .modal ol li b{
+  color:#ffe08a;
+  font-weight:750;
+}
+#guideBackdrop .modal>p:last-child{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:26px 0 0;
+}
+#guideBackdrop .modal>p:last-child .btn{
+  border-radius:9px;
+  background:#fff;
+  color:#74142b;
+  border:1px solid #fff;
+  text-decoration:none;
+  font-weight:750;
+}
+#guideBackdrop .modal>p:last-child .btn:hover{
+  background:#ffe7ed;
+  color:#5c1022;
+}
+#guideBackdrop .modal-close{
+  top:12px;
+  right:12px;
+  width:34px;
+  height:34px;
+  background:#fff;
+  color:#8f1835;
+  border:1px solid #f4cbd5;
+  font-size:22px;
+  line-height:1;
+}
+@media(max-width:600px){
+  #guideBackdrop{padding:10px}
+  #guideBackdrop .modal{
+    max-height:92vh;
+    padding:34px 18px 22px;
+    border-radius:13px;
+  }
+  #guideBackdrop .modal h2{margin:0 30px 12px}
+  #guideBackdrop .modal ol{padding-left:21px;gap:11px}
+  #guideBackdrop .modal ol li{font-size:13px}
+  #guideBackdrop .modal>p:last-child{flex-direction:column;align-items:stretch}
+  #guideBackdrop .modal>p:last-child .btn{text-align:center}
+}
