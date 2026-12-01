@@ -70,3 +70,21 @@ html[data-pq-theme="dark"] .admin-subpage-nav button.active{background:#4b3b0c!i
 .admin-head .pq-theme-toggle{align-self:center}
 @media(max-width:700px){.site-header .pq-theme-toggle{margin-left:6px;padding:7px 8px;font-size:10px}.admin-head .pq-theme-toggle{flex:0 0 auto}}
 @media(prefers-reduced-motion:reduce){.pq-theme-toggle{transition:none}}
+
+
+/* V31.1 contrast correction: every theme must keep foreground and surface colours in sync. */
+html[data-pq-theme="default"]{color-scheme:light;--ink:#142338;--muted:#6e6e72;--cream:#f6f2ea;--paper:#fffdf8;--white:#fff;--line:#e7e0d5}
+html[data-pq-theme="default"] body{background:var(--paper);color:var(--ink)}
+html[data-pq-theme="dark"] body,
+html[data-pq-theme="dark"] body :is(h1,h2,h3,h4,h5,h6,p,li,label,legend,small,strong,b,em,span,th,td,summary,dt,dd,figcaption,caption){color:#f3f1eb!important}
+html[data-pq-theme="dark"] body :is(input,select,textarea){background:#20232b!important;color:#f5f2ec!important;border-color:#626775!important}
+html[data-pq-theme="dark"] body :is(input,textarea)::placeholder{color:#b9b6af!important}
+html[data-pq-theme="dark"] body :is(.muted,.payment-note,.product-meta,.hero-text,.about p,.contact p,.faq-grid details p,.account-card .muted,.admin .muted){color:#c7c3bb!important}
+html[data-pq-theme="dark"] body :is(.eyebrow,.price,.review-stars,.region-list,.hero h1 em,.tailoring h2 em,.about-number,.footer-email-icon){color:#d8b56a!important}
+html[data-pq-theme="dark"] body :is(.btn-dark,.btn-gold,.filter.active,.pq-theme-toggle,.admin .admin-action,.admin .admin-secondary){color:#fff!important}
+html[data-pq-theme="dark"] body :is(.btn-light,.btn-outline-light,.quick,.badge,.size-row button,.qty button,.modal-close){background:#f1eee8!important;color:#172338!important;border-color:#d7d0c4!important}
+html[data-pq-theme="dark"] body :is(.filter,.search,.catalog-refinements,.faq-grid details,.review-card,.contact-cards a,.account-card,.account-order,.customer-stat,.admin .panel,.admin-overview,.admin-table){border-color:#50535d!important}
+html[data-pq-theme="dark"] body :is(.account-wrap,.account-card,.account-order,.customer-notifications,.customer-order-tools,.customer-overview,.customer-stat,.measurement-panel,.measurement-field,.tailoring-quote,.password-guidance,.admin .panel,.admin-overview,.admin-note,.admin-toolbar,.admin-section-filters,.archive-block){color:#f3f1eb!important}
+html[data-pq-theme="dark"] body :is(.account-wrap,.account-card,.account-order,.customer-notifications,.customer-order-tools,.customer-overview,.customer-stat,.measurement-panel,.measurement-field,.tailoring-quote,.password-guidance,.admin .panel,.admin-overview){background-color:#202630!important}
+html[data-pq-theme="dark"] body :is(.admin-table th,.admin-table td,.admin-table td *){color:#f3f1eb!important}
+html[data-pq-theme="dark"] body :is(.status,.available,.unavailable){filter:brightness(1.12)}
