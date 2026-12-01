@@ -1,31 +1,43 @@
-/* P&Q V31 — optional dark appearance. Default mode remains the original design. */
-html[data-pq-theme="dark"]{color-scheme:dark;--ink:#f1eee8;--muted:#b8b3aa;--cream:#25242a;--paper:#15161b;--white:#202229;--line:#3a3c45;--shadow:0 22px 60px rgba(0,0,0,.35)}
-html[data-pq-theme="dark"] body{background:#15161b!important;color:#f1eee8!important}
-html[data-pq-theme="dark"] a{color:inherit}
-html[data-pq-theme="dark"] .announcement{background:#090a0d!important;color:#f4e9d4!important}
-html[data-pq-theme="dark"] .site-header{background:rgba(25,26,32,.96)!important;border-color:#393b43!important;color:#f1eee8!important}
-html[data-pq-theme="dark"] .site-header nav a{color:#e4e0d8!important}
-html[data-pq-theme="dark"] .site-header nav a:hover{color:#d8b56a!important}
-html[data-pq-theme="dark"] .hero{background:#211d1c!important;color:#f5f0e8!important}
-html[data-pq-theme="dark"] .hero-copy h1,html[data-pq-theme="dark"] .hero-copy p,html[data-pq-theme="dark"] .hero-proof{color:#f5f0e8!important}
-html[data-pq-theme="dark"] .trust-strip,html[data-pq-theme="dark"] .section,html[data-pq-theme="dark"] .shop-section,html[data-pq-theme="dark"] .about,html[data-pq-theme="dark"] .regional,html[data-pq-theme="dark"] .reviews-section,html[data-pq-theme="dark"] .faq-section{background:#191a20!important;color:#f1eee8!important}
-html[data-pq-theme="dark"] .section h2,html[data-pq-theme="dark"] .section h3,html[data-pq-theme="dark"] .section p,html[data-pq-theme="dark"] .trust-strip span,html[data-pq-theme="dark"] .trust-strip small{color:#eee9df}
-html[data-pq-theme="dark"] .tailoring{background:#292127!important;color:#f5edf0!important}
-html[data-pq-theme="dark"] .tailoring h2,html[data-pq-theme="dark"] .tailoring p,html[data-pq-theme="dark"] .tailoring li,html[data-pq-theme="dark"] .tailoring span{color:#f5edf0!important}
-html[data-pq-theme="dark"] .category-tile,html[data-pq-theme="dark"] .product-card,html[data-pq-theme="dark"] .review-card,html[data-pq-theme="dark"] .faq-grid details,html[data-pq-theme="dark"] .faq-assistant,html[data-pq-theme="dark"] .recently-viewed,html[data-pq-theme="dark"] .recently-viewed-grid>*{background:#24262e!important;color:#f1eee8!important;border-color:#41434d!important}
-html[data-pq-theme="dark"] .product-card h3,html[data-pq-theme="dark"] .product-card p,html[data-pq-theme="dark"] .product-card small,html[data-pq-theme="dark"] .review-card p,html[data-pq-theme="dark"] .review-card b,html[data-pq-theme="dark"] .faq-grid summary,html[data-pq-theme="dark"] .faq-grid p,html[data-pq-theme="dark"] .faq-assistant label{color:#eee9df!important}
-html[data-pq-theme="dark"] .shop-tools,html[data-pq-theme="dark"] .catalog-refinements,html[data-pq-theme="dark"] .filters{color:#eee9df!important}
-html[data-pq-theme="dark"] input,html[data-pq-theme="dark"] select,html[data-pq-theme="dark"] textarea{background:#20232b!important;color:#f5f2ec!important;border-color:#555966!important}
-html[data-pq-theme="dark"] input::placeholder,html[data-pq-theme="dark"] textarea::placeholder{color:#aaa6a0!important}
-html[data-pq-theme="dark"] .filter,html[data-pq-theme="dark"] .catalog-sort select,html[data-pq-theme="dark"] .stock-only,html[data-pq-theme="dark"] .catalog-size-filter,html[data-pq-theme="dark"] .price-range{color:#eee9df!important}
-html[data-pq-theme="dark"] .contact{background:#211d1c!important;color:#f4eee5!important}
-html[data-pq-theme="dark"] .contact h2,html[data-pq-theme="dark"] .contact p{color:#f4eee5!important}
-html[data-pq-theme="dark"] .contact-cards a{background:#292b32!important;border-color:#55505a!important;color:#f4eee5!important}
-html[data-pq-theme="dark"] footer{background:#090a0d!important;color:#e8e2d8!important;border-color:#393b43!important}
-html[data-pq-theme="dark"] footer p,html[data-pq-theme="dark"] footer a{color:#e8e2d8!important}
-html[data-pq-theme="dark"] .modal,html[data-pq-theme="dark"] #guideBackdrop .modal,html[data-pq-theme="dark"] .cart-drawer{background:#202229!important;color:#f1eee8!important;border-color:#41434d!important}
-html[data-pq-theme="dark"] .modal h2,html[data-pq-theme="dark"] .modal h3,html[data-pq-theme="dark"] .modal p,html[data-pq-theme="dark"] .modal label,html[data-pq-theme="dark"] .cart-drawer h3,html[data-pq-theme="dark"] .cart-drawer p,html[data-pq-theme="dark"] .cart-drawer span{color:#eee9df!important}
-html[data-pq-theme="dark"] .cart-row,html[data-pq-theme="dark"] .drawer-head,html[data-pq-theme="dark"] .drawer-foot{border-color:#41434d!important}
+/* P&Q V31.2 — storefront keeps its original brand surfaces in dark mode.
+   Only storefront typography changes to white; blue, maroon, brown, gold and other
+   original storefront colour treatments are left untouched. */
+html[data-pq-theme="dark"] .announcement,
+html[data-pq-theme="dark"] .site-header,
+html[data-pq-theme="dark"] .hero,
+html[data-pq-theme="dark"] .trust-strip,
+html[data-pq-theme="dark"] .section,
+html[data-pq-theme="dark"] .shop-section,
+html[data-pq-theme="dark"] .about,
+html[data-pq-theme="dark"] .regional,
+html[data-pq-theme="dark"] .reviews-section,
+html[data-pq-theme="dark"] .faq-section,
+html[data-pq-theme="dark"] .tailoring,
+html[data-pq-theme="dark"] .contact,
+html[data-pq-theme="dark"] footer,
+html[data-pq-theme="dark"] .modal,
+html[data-pq-theme="dark"] #guideBackdrop .modal,
+html[data-pq-theme="dark"] .cart-drawer {
+  color:#fff!important;
+}
+html[data-pq-theme="dark"] .announcement *,
+html[data-pq-theme="dark"] .site-header *,
+html[data-pq-theme="dark"] .hero *,
+html[data-pq-theme="dark"] .trust-strip *,
+html[data-pq-theme="dark"] .section *,
+html[data-pq-theme="dark"] .shop-section *,
+html[data-pq-theme="dark"] .about *,
+html[data-pq-theme="dark"] .regional *,
+html[data-pq-theme="dark"] .reviews-section *,
+html[data-pq-theme="dark"] .faq-section *,
+html[data-pq-theme="dark"] .tailoring *,
+html[data-pq-theme="dark"] .contact *,
+html[data-pq-theme="dark"] footer *,
+html[data-pq-theme="dark"] .modal *,
+html[data-pq-theme="dark"] #guideBackdrop .modal *,
+html[data-pq-theme="dark"] .cart-drawer * {
+  color:#fff!important;
+}
+html[data-pq-theme="dark"] .pq-theme-toggle{color:#ffd329!important}
 html[data-pq-theme="dark"] .account-wrap{background:rgba(28,39,53,.96)!important;border-color:#405b78!important;color:#e9eff6!important}
 html[data-pq-theme="dark"] .account-wrap>h1,html[data-pq-theme="dark"] .account-wrap h2,html[data-pq-theme="dark"] .account-wrap h3,html[data-pq-theme="dark"] .account-wrap .eyebrow{color:#e7edf5!important}
 html[data-pq-theme="dark"] .account-card,html[data-pq-theme="dark"] .customer-review-history{background:#202a37!important;border-color:#40566d!important;color:#eaf0f7!important}
