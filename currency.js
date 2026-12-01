@@ -52,6 +52,7 @@
     const label = document.createElement('label');
     label.className = 'pq-currency-switch';
     label.setAttribute('aria-label','Choose display currency');
+    label.title = 'Display currency only. P&Q records prices and payments in KES.';
     label.innerHTML = '<span>Currency</span><select aria-label="Display currency"><option value="AUTO">Auto ('+detected+')</option>'+supported.map(([code,name])=>'<option value="'+code+'">'+code+' · '+name+'</option>').join('')+'</select>';
     const select = label.querySelector('select');
     select.value = localStorage.getItem(STORAGE_KEY) || 'AUTO';
