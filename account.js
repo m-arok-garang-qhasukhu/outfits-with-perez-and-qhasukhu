@@ -425,13 +425,13 @@ renderMeasurementFields();
 
 const statusText={delivered:'Delivered',submitted:'Submitted',under_review:'Under review',awaiting_measurements:'Awaiting measurements',quoted:'Quoted',approved:'Approved',deposit_pending:'Deposit pending',in_progress:'In progress',ready:'Ready',completed:'Completed',declined:'Declined'};
 let editingTailoringId=null, existingReferenceImage='', removeExistingImage=false;
-function resetTailoringEditor(){editingTailoringId=null;existingReferenceImage='';removeExistingImage=false;$('tailoringForm').reset();if($('tailorDeliveryAddress'))$('tailorDeliveryAddress').value=formatCustomerDeliveryAddress();renderMeasurementFields();$('tailorSubmit').textContent='Submit tailoring request';$('tailorCancelEdit')?.classList.add('hidden');$('tailorRemoveImage')?.classList.add('hidden');$('tailorImageStatus').textContent='';}
+function resetTailoringEditor(){editingTailoringId=null;existingReferenceImage='';removeExistingImage=false;$('tailoringForm').reset();$('tailorTerms').required=true;$('tailorTerms').closest('.terms-check')?.classList.remove('hidden');if($('tailorDeliveryAddress'))$('tailorDeliveryAddress').value=formatCustomerDeliveryAddress();renderMeasurementFields();$('tailorSubmit').textContent='Submit tailoring request';$('tailorCancelEdit')?.classList.add('hidden');$('tailorRemoveImage')?.classList.add('hidden');$('tailorImageStatus').textContent='';}
 window.cancelTailoringEdit=()=>{resetTailoringEditor();$('tailorMessage').textContent='Editing cancelled.';};
 window.editTailoringRequest=async id=>{
  const db=supa();if(!db)return;$('tailorMessage').textContent='Loading request…';
  try{const {data:r,error}=await db.from('tailoring_requests').select('*').eq('id',id).single();if(error)throw error;
  if(!['submitted','under_review','awaiting_measurements'].includes(r.status))throw new Error('This request has progressed too far for online editing. Please contact the store.');
- editingTailoringId=r.id;existingReferenceImage=r.reference_image_url||'';removeExistingImage=false;
+ editingTailoringId=r.id;existingReferenceImage=r.reference_image_url||'';removeExistingImage=false;$('tailorTerms').required=false;$('tailorTerms').closest('.terms-check')?.classList.add('hidden');
  $('tailorGarment').value=r.garment_type||'';$('tailorCountry').value=r.country||'Kenya';$('tailorFabric').value=r.fabric||'';$('tailorColour').value=r.colour||'';$('tailorDate').value=r.desired_completion_date||'';$('tailorStyle').value=r.style_preferences||'';loadMeasurementValues(r.measurements||'');$('tailorNotes').value=r.special_instructions||'';$('tailorCustomerName').value=r.customer_name||'';$('tailorCustomerPhone').value=r.customer_phone||'';ensureCustomerTailoringAddressField();if($('tailorDeliveryAddress'))$('tailorDeliveryAddress').value=r.delivery_address||formatCustomerDeliveryAddress();$('tailorImage').value='';
  $('tailorImageStatus').textContent=existingReferenceImage?'A private reference image is attached. You can keep it, replace it, or remove it.':'No reference image attached.';
  $('tailorSubmit').textContent='Save corrections';$('tailorCancelEdit').classList.remove('hidden');$('tailorRemoveImage').classList.toggle('hidden',!existingReferenceImage);$('tailorMessage').textContent='Editing '+r.reference_code+'. Your reference number will stay the same.';$('tailoringForm').scrollIntoView({behavior:'smooth',block:'start'});
@@ -457,7 +457,7 @@ window.archiveTailoringRequest=async id=>{if(!confirm('Archive this completed or
 $('tailoringForm')?.addEventListener('submit',async e=>{
  e.preventDefault();const db=supa(),btn=$('tailorSubmit'),msg=$('tailorMessage');if(!db){msg.textContent='Store connection unavailable.';return;}btn.disabled=true;msg.textContent=editingTailoringId?'Saving corrections…':'Submitting…';let uploadedPath='';
  try{
-  if(!$('tailorTerms').checked)throw new Error('Please accept the Terms & Policies before submitting.');const file=$('tailorImage').files[0];let imageUrl=editingTailoringId?(removeExistingImage?'':existingReferenceImage):'';
+  if(!editingTailoringId&&!$('tailorTerms').checked)throw new Error('Please accept the Terms & Policies before submitting.');const file=$('tailorImage').files[0];let imageUrl=editingTailoringId?(removeExistingImage?'':existingReferenceImage):'';
   if(file){if(file.size>6*1024*1024)throw new Error('Please use an image smaller than 6 MB.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Use a JPG, PNG or WebP image.');
    const {data:{session}}=await db.auth.getSession();if(!session)throw new Error('Please sign in again.');const ext=file.type==='image/jpeg'?'jpg':file.type.split('/')[1];uploadedPath=session.user.id+'/'+crypto.randomUUID()+'.'+ext;
    const {error}=await db.storage.from('tailoring-references').upload(uploadedPath,file,{contentType:file.type,upsert:false});if(error)throw error;imageUrl=uploadedPath;
@@ -469,7 +469,7 @@ $('tailoringForm')?.addEventListener('submit',async e=>{
    if(!msg.textContent.startsWith('Corrections saved'))msg.textContent='Corrections saved for '+data.reference_code+'. Your original request and reference number are unchanged.';
    resetTailoringEditor();
   }else{
-   const {data,error}=await db.rpc('submit_tailoring_request_with_contact_and_address',{...fields,p_customer_name:$('tailorCustomerName').value.trim(),p_customer_phone:$('tailorCustomerPhone').value.trim(),p_delivery_address:customerDeliveryAddressText()});if(error)throw error;
+   const {data,error}=await db.rpc('submit_tailoring_request_with_contact_and_address',{...fields,p_customer_name:$('tailorCustomerName').value.trim(),p_customer_phone:$('tailorCustomerPhone').value.trim(),p_delivery_address:customerDeliveryAddressText(),p_terms_accepted:$('tailorTerms').checked});if(error)throw error;
    const ref=data.reference_code;const waText='Hello Outfits with Perez & Qhasukhu. I have submitted a custom tailoring request. Reference: '+ref+'. Customer: '+$('tailorCustomerName').value.trim()+'. Phone: '+$('tailorCustomerPhone').value.trim()+'. Garment: '+$('tailorGarment').value+'. Country: '+$('tailorCountry').value+'. Please guide me on the next steps.';
    msg.innerHTML='Request submitted. Your reference is <strong>'+escapeHtml(ref)+'</strong>. The team will review it before confirming price, timing or deposit. <a href="https://wa.me/254799281744?text='+encodeURIComponent(waText)+'" target="_blank" rel="noopener">Continue on WhatsApp</a>';$('tailoringForm').reset();
   }
